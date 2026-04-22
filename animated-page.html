@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Sam</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Raleway:wght@200;300;400;600&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --rose:  #ff6b8a;
+  --blush: #ffb3c6;
+  --cream: #fff0f3;
+  --deep:  #0e0508;
+  --gold:  #f4c2a1;
+}
+
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  background: var(--deep);
+  font-family: 'Raleway', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  touch-action: manipulation;
+}
+
+/* ════════════════════════════════════════════════
+   FULL BACKGROUND — YOUR_IMAGE.jpg (736×980)
+   Fills the entire screen with cover sizing.
+   Revealed by clip-path opening like curtains.
+════════════════════════════════════════════════ */
+#bg {
+  position: fixed; inset: 0; z-index: 0;
+  /* ── PLUG IN YOUR IMAGE HERE ──────────────────
+     Replace YOUR_IMAGE.jpg with your file name
+     e.g.  url('photo.jpg')  or  url('images/sam.jpg')
+  ─────────────────────────────────────────────── */
+  background-image: url('YOUR_IMAGE.jpg');
+  background-size: cover;
+  background-position: center top;
+  background-repeat: no-repeat;
+  clip-path: inset(0 50% 0 50%);
+  transition: clip-path 1.3s cubic-bezier(0.77,0,0.175,1);
+  will-change: clip-path;
+}
+#bg.revealed { clip-path: inset(0 0% 0 0%); }
+
+/* dark gradient overlay on image */
+#bg-overlay {
+  position: fixed; inset: 0; z-index: 1;
+  background:
+    linear-gradient(to bottom,
+      rgba(14,5,8,0.5) 0%,
+      rgba(14,5,8,0.10) 35%,
+      rgba(14,5,8,0.55) 100%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1s ease 0.5s;
+}
+#bg-overlay.on { opacity: 1; }
+
+/* ════════════════════════════════════════════════
+   FLOATING PARTICLES (always running)
+════════════════════════════════════════════════ */
+#ptcl { position: fixed; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
+.pt {
+  position: absolute; border-radius: 50%; opacity: 0;
+  animation: ptFloat linear infinite;
+}
+@keyframes ptFloat {
+  0%   { transform: translateY(0) scale(1);   opacity: 0; }
+  12%  { opacity: 0.55; }
+  88%  { opacity: 0.2; }
+  100% { transform: translateY(-108vh) scale(0.4); opacity: 0; }
+}
+
+/* ════════════════════════════════════════════════
+   GRAIN TEXTURE
+════════════════════════════════════════════════ */
+#grain {
+  position: fixed; inset: 0; z-index: 98; pointer-events: none; opacity: 0.032;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px;
+}
+
+/* ════════════════════════════════════════════════
+   TOUCH / CLICK OVERLAY
+   "Sam wants to touch you…"
+════════════════════════════════════════════════ */
+#touch-screen {
+  position: fixed; inset: 0; z-index: 50;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  cursor: pointer;
+  background: radial-gradient(ellipse at 50% 60%, #2d0b18 0%, #0e0508 70%);
+}
+
+/* animated concentric rings */
+.hb-ring {
+  position: absolute;
+  width: 100px; height: 100px;
+  border-radius: 50%;
+  border: 1.5px solid var(--rose);
+  animation: hbPulse 2s ease-out infinite;
+}
+.hb-ring:nth-child(2) { animation-delay: 0.66s; }
+.hb-ring:nth-child(3) { animation-delay: 1.32s; }
+@keyframes hbPulse {
+  0%   { transform: scale(1);   opacity: 0.85; }
+  100% { transform: scale(3.8); opacity: 0; }
+}
+
+/* fingerprint icon */
+.fp {
+  position: relative; z-index: 1;
+  margin-bottom: 38px;
+  animation: fpBreathe 2.5s ease-in-out infinite;
+  filter: drop-shadow(0 0 14px rgba(255,107,138,0.6));
+}
+@keyframes fpBreathe {
+  0%,100% { transform: scale(1);    filter: drop-shadow(0 0 12px rgba(255,107,138,0.5)); }
+  50%      { transform: scale(1.12); filter: drop-shadow(0 0 28px rgba(255,107,138,0.85)); }
+}
+
+.touch-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.5rem, 5.5vw, 2.1rem);
+  font-style: italic;
+  color: var(--cream);
+  text-align: center;
+  padding: 0 28px;
+  line-height: 1.4;
+  margin-bottom: 14px;
+  animation: glow 2.5s ease-in-out infinite alternate;
+}
+@keyframes glow {
+  from { text-shadow: 0 0 18px rgba(255,107,138,0.25); }
+  to   { text-shadow: 0 0 40px rgba(255,107,138,0.7), 0 0 80px rgba(255,107,138,0.2); }
+}
+
+.touch-hint {
+  font-size: 10.5px; letter-spacing: 0.28em;
+  text-transform: uppercase; color: rgba(255,255,255,0.3);
+  animation: blink 1.8s ease-in-out infinite;
+}
+@keyframes blink { 0%,100%{opacity:0.3;} 50%{opacity:0.7;} }
+
+/* ════════════════════════════════════════════════
+   BRACKET STAGE
+   Shows:  (  ○|○  )  — rub the line
+════════════════════════════════════════════════ */
+#brk-stage {
+  position: fixed; inset: 0; z-index: 40;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.5s ease;
+}
+#brk-stage.on { opacity: 1; pointer-events: all; }
+
+.brk-scene {
+  position: relative;
+  display: flex; align-items: center; justify-content: center;
+  gap: 0; user-select: none;
+}
+
+/* ── the ( and ) characters ── */
+.bk {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(88px, 20vw, 150px);
+  color: var(--cream);
+  line-height: 1;
+  display: inline-block;
+  filter: drop-shadow(0 0 20px rgba(255,107,138,0.5));
+  will-change: transform, opacity;
+  /* entrance */
+  opacity: 0;
+  transition:
+    transform 1s cubic-bezier(0.175,0.885,0.32,1.275),
+    opacity   0.7s ease;
+}
+.bk.entered { opacity: 1; }
+/* opening flight */
+.bk.fly-left  { transform: translateX(-50vw) !important; opacity: 0 !important; }
+.bk.fly-right { transform: translateX(50vw)  !important; opacity: 0 !important; }
+
+/* ── the eye/dot between brackets ── */
+#eye-wrap {
+  position: relative;
+  display: flex; align-items: center; justify-content: center;
+  width: 60px; flex-shrink: 0;
+  margin: 0 4px;
+}
+#eye-dot {
+  width: 15px; height: 15px;
+  background: var(--rose);
+  border-radius: 50%;
+  box-shadow: 0 0 18px 6px rgba(255,107,138,0.8);
+  animation: eyePulse 1.2s ease-in-out infinite;
+  position: relative; z-index: 2;
+  transition: transform 0.3s, background 0.3s, box-shadow 0.3s;
+}
+@keyframes eyePulse {
+  0%,100% { transform: scale(1); }
+  50%      { transform: scale(1.4); box-shadow: 0 0 28px 10px rgba(255,107,138,0.95); }
+}
+
+/* ── the scratch line that draws across the eye ── */
+#scr-svg {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%,-50%);
+  width: 56px; height: 10px;
+  overflow: visible;
+  pointer-events: none; z-index: 3;
+}
+#scr-line {
+  stroke: white;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  fill: none;
+  stroke-dasharray: 52;
+  stroke-dashoffset: 52;
+  filter: drop-shadow(0 0 5px white);
+  transition: stroke-dashoffset 0.05s linear;
+}
+
+/* hint text below brackets */
+#brk-hint {
+  position: absolute;
+  bottom: -54px; left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 11px; letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.3);
+  pointer-events: none;
+}
+
+/* ── progress dots ── */
+#scratch-dots {
+  position: absolute;
+  bottom: -82px; left: 50%;
+  transform: translateX(-50%);
+  display: flex; gap: 8px;
+}
+.sdot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255,107,138,0.4);
+  background: transparent;
+  transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+.sdot.lit {
+  background: var(--rose);
+  border-color: var(--rose);
+  box-shadow: 0 0 8px 2px rgba(255,107,138,0.7);
+}
+
+/* ════════════════════════════════════════════════
+   POPUP CARD (slides up from bottom)
+════════════════════════════════════════════════ */
+#popup {
+  position: fixed; inset: 0; z-index: 60;
+  display: flex; align-items: flex-end; justify-content: center;
+  padding-bottom: 44px;
+  pointer-events: none; opacity: 0;
+  transition: opacity 0.3s;
+}
+#popup.on { pointer-events: all; opacity: 1; }
+
+#pop-card {
+  background: rgba(18,5,10,0.75);
+  backdrop-filter: blur(22px) saturate(1.5);
+  -webkit-backdrop-filter: blur(22px) saturate(1.5);
+  border: 1px solid rgba(255,107,138,0.22);
+  border-radius: 24px;
+  padding: 34px 38px 30px;
+  max-width: 400px; width: 92%;
+  text-align: center;
+  position: relative; overflow: hidden;
+  transform: translateY(80px) scale(0.9);
+  opacity: 0;
+}
+#pop-card::before {
+  content: '';
+  position: absolute; top: 0; left: 15%; right: 15%; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--rose), var(--blush), transparent);
+}
+#popup.on #pop-card {
+  animation: springUp 0.85s cubic-bezier(0.175,0.885,0.32,1.275) 0.1s forwards;
+}
+@keyframes springUp {
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+#pop-card h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.3rem, 4.5vw, 1.75rem);
+  font-style: italic;
+  color: var(--cream); margin-bottom: 9px; line-height: 1.2;
+}
+#pop-card h2 em { color: var(--rose); font-style: normal; }
+#pop-card p {
+  font-size: 12.5px; letter-spacing: 0.07em;
+  color: rgba(255,255,255,0.42);
+  margin-bottom: 26px; line-height: 1.65;
+}
+#pop-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: linear-gradient(135deg, #ff6b8a, #c04070);
+  border: none; border-radius: 100px;
+  color: white; padding: 13px 30px;
+  font-family: 'Raleway', sans-serif; font-size: 13px;
+  font-weight: 600; letter-spacing: 0.1em;
+  text-transform: uppercase; cursor: pointer;
+  box-shadow: 0 8px 28px rgba(255,107,138,0.4);
+  transition: transform 0.18s, box-shadow 0.18s;
+}
+#pop-btn:hover  { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(255,107,138,0.55); }
+#pop-btn:active { transform: scale(0.97); }
+
+/* ════════════════════════════════════════════════
+   FLOATING HEARTS (post-reveal)
+════════════════════════════════════════════════ */
+.heart {
+  position: fixed; z-index: 3; pointer-events: none;
+  animation: heartRise linear forwards;
+  will-change: transform, opacity;
+}
+@keyframes heartRise {
+  0%   { opacity:0; transform: translateY(0) rotate(-8deg) scale(0.7); }
+  12%  { opacity:0.9; }
+  88%  { opacity:0.4; }
+  100% { opacity:0; transform: translateY(-85vh) rotate(10deg) scale(1.1); }
+}
+
+/* ════════════════════════════════════════════════
+   RIPPLE
+════════════════════════════════════════════════ */
+.ripple {
+  position: fixed; z-index: 45; border-radius: 50%;
+  border: 1.5px solid rgba(255,180,200,0.65);
+  pointer-events: none;
+  animation: ripOut 0.55s ease-out forwards;
+}
+@keyframes ripOut {
+  0%   { transform: translate(-50%,-50%) scale(0);  opacity: 1; }
+  100% { transform: translate(-50%,-50%) scale(4.5); opacity: 0; }
+}
+
+/* ════════════════════════════════════════════════
+   WHITE FLASH on reveal
+════════════════════════════════════════════════ */
+#flash {
+  position: fixed; inset: 0; z-index: 55;
+  background: white; opacity: 0; pointer-events: none;
+}
+#flash.boom { animation: flashOut 0.7s ease-out forwards; }
+@keyframes flashOut {
+  0%  { opacity: 0.85; }
+  100%{ opacity: 0; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── BACKGROUND IMAGE ────────────────────────────────
+     YOUR_IMAGE.jpg — 736×980 — fills full screen
+     Revealed via clip-path curtain animation
+──────────────────────────────────────────────────── -->
+<div id="bg"></div>
+<div id="bg-overlay"></div>
+
+<!-- ── AMBIENT PARTICLES ──────────────────────────── -->
+<div id="ptcl"></div>
+
+<!-- ── GRAIN ──────────────────────────────────────── -->
+<div id="grain"></div>
+
+<!-- ── FLASH ──────────────────────────────────────── -->
+<div id="flash"></div>
+
+<!-- ── AUDIO ───────────────────────────────────────────
+     Replace YOUR_AUDIO.mp3 with your audio file
+     e.g. src="love-song.mp3"
+     Plays when brackets open (after user interaction)
+─────────────────────────────────────────────────────── -->
+<audio id="sfx" src="YOUR_AUDIO.mp3" preload="auto" loop></audio>
+
+<!-- ════════════════════════════════════════════════════
+     PHASE 1 — TOUCH OVERLAY
+════════════════════════════════════════════════════ -->
+<div id="touch-screen">
+  <div class="hb-ring"></div>
+  <div class="hb-ring"></div>
+  <div class="hb-ring"></div>
+
+  <!-- fingerprint SVG -->
+  <div class="fp">
+    <svg width="62" height="62" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M32 8C19.85 8 10 17.85 10 30c0 7.18 2.1 13.02 5.5 17.5" stroke="#ff6b8a" stroke-width="2" stroke-linecap="round"/>
+      <path d="M32 14c-8.84 0-16 7.16-16 16 0 5.3 1.6 9.8 4 13" stroke="#ff6b8a" stroke-width="2" stroke-linecap="round" opacity=".75"/>
+      <path d="M32 20c-5.52 0-10 4.48-10 10 0 3.5 1.1 6.5 2.8 8.8" stroke="#ff6b8a" stroke-width="2" stroke-linecap="round" opacity=".55"/>
+      <path d="M32 26c-2.21 0-4 1.79-4 4 0 1.8.5 3.4 1.3 4.7" stroke="#ff6b8a" stroke-width="2" stroke-linecap="round" opacity=".4"/>
+      <path d="M44 13.5C48.5 17.2 52 23.2 52 30c0 7.2-2.1 13-5.5 17.5" stroke="#ff6b8a" stroke-width="2" stroke-linecap="round"/>
+      <path d="M41 19.5C44 22.3 46 25.9 46 30c0 5.3-1.6 9.8-4 13" stroke="#ff6b8a" stroke-width="2" stroke-linecap="round" opacity=".75"/>
+      <path d="M38.5 25C40.5 26.8 42 28.3 42 30c0 3.5-1.1 6.5-2.8 8.8" stroke="#ff6b8a" stroke-width="2" stroke-linecap="round" opacity=".55"/>
+      <circle cx="32" cy="30" r="2.5" fill="#ff6b8a"/>
+    </svg>
+  </div>
+
+  <p class="touch-title">Sam wants to touch you 🤫<br>so touch the screen to continue</p>
+  <p class="touch-hint">tap anywhere</p>
+</div>
+
+<!-- ════════════════════════════════════════════════════
+     PHASE 2 — BRACKET STAGE    (  ○|○  )
+════════════════════════════════════════════════════ -->
+<div id="brk-stage">
+  <div class="brk-scene">
+
+    <span class="bk" id="bk-L">(</span>
+
+    <div id="eye-wrap">
+      <div id="eye-dot"></div>
+      <!-- scratch line SVG -->
+      <svg id="scr-svg" viewBox="-28 -4 56 8">
+        <line id="scr-line" x1="-24" y1="0" x2="24" y2="0"/>
+      </svg>
+    </div>
+
+    <span class="bk" id="bk-R">)</span>
+
+    <div id="brk-hint">— rub the line to open —</div>
+
+    <!-- 4 progress dots -->
+    <div id="scratch-dots">
+      <div class="sdot" id="d0"></div>
+      <div class="sdot" id="d1"></div>
+      <div class="sdot" id="d2"></div>
+      <div class="sdot" id="d3"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════
+     PHASE 3 — POP-UP CARD
+════════════════════════════════════════════════════ -->
+<div id="popup">
+  <div id="pop-card">
+    <h2>You're precious, <em>Buddy </em></h2>
+    <p>Don't suffer in this world.<br>Keep gooning.</p>
+    <button id="pop-btn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.27 2 8.5 2 5.41 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.08C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.41 22 8.5c0 3.77-3.4 6.86-8.55 11.53L12 21.35z"/>
+      </svg>
+      Theek Hai Bhai
+    </button>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════
+   PARTICLES
+══════════════════════════════════════════════════ */
+const ptcl = document.getElementById('ptcl');
+for (let i = 0; i < 30; i++) {
+  const p = document.createElement('div');
+  p.className = 'pt';
+  const sz = Math.random() * 5 + 2;
+  p.style.cssText = `
+    width:${sz}px; height:${sz}px;
+    left:${Math.random()*100}%;
+    bottom:-8px;
+    animation-duration:${7+Math.random()*8}s;
+    animation-delay:${Math.random()*12}s;
+    background:${Math.random()>.5?'#ff6b8a':'#ffb3c6'};
+  `;
+  ptcl.appendChild(p);
+}
+
+/* ══════════════════════════════════════════════════
+   HELPERS
+══════════════════════════════════════════════════ */
+function spawnRipple(x, y, sz=38) {
+  const r = document.createElement('div');
+  r.className = 'ripple';
+  r.style.cssText = `left:${x}px;top:${y}px;width:${sz}px;height:${sz}px;`;
+  document.body.appendChild(r);
+  r.addEventListener('animationend', () => r.remove());
+}
+
+function spawnHeart() {
+  const h = document.createElement('div');
+  h.className = 'heart';
+  h.textContent = ['💕','💗','💓','🌸','✨','💞','🫦','🌹'][Math.floor(Math.random()*8)];
+  h.style.cssText = `
+    left:${8+Math.random()*84}%;
+    bottom:${8+Math.random()*22}%;
+    font-size:${13+Math.random()*18}px;
+    animation-duration:${4+Math.random()*4}s;
+  `;
+  document.body.appendChild(h);
+  h.addEventListener('animationend', () => h.remove());
+}
+
+function getX(e) { return e.touches ? e.touches[0].clientX : e.clientX; }
+function getY(e) { return e.touches ? e.touches[0].clientY : e.clientY; }
+
+/* ══════════════════════════════════════════════════
+   ELEMENTS
+══════════════════════════════════════════════════ */
+const touchScreen = document.getElementById('touch-screen');
+const brkStage    = document.getElementById('brk-stage');
+const bkL         = document.getElementById('bk-L');
+const bkR         = document.getElementById('bk-R');
+const eyeDot      = document.getElementById('eye-dot');
+const scrLine     = document.getElementById('scr-line');
+const bg          = document.getElementById('bg');
+const bgOv        = document.getElementById('bg-overlay');
+const flash       = document.getElementById('flash');
+const sfx         = document.getElementById('sfx');
+const popup       = document.getElementById('popup');
+const dots        = [0,1,2,3].map(i => document.getElementById('d'+i));
+
+/* ══════════════════════════════════════════════════
+   STATE
+══════════════════════════════════════════════════ */
+let phase = 'touch';
+let scratching = false;
+let lastX = 0;
+let lastDir = 0;
+let dirChanges = 0;
+let revealed = false;
+
+/* ══════════════════════════════════════════════════
+   PHASE 1 → 2 : Touch → Bracket
+══════════════════════════════════════════════════ */
+function onTouch(e) {
+  if (phase !== 'touch') return;
+  if (e.cancelable) e.preventDefault();
+  phase = 'bracket';
+
+  touchScreen.style.transition = 'opacity 0.7s ease';
+  touchScreen.style.opacity = '0';
+  setTimeout(() => { touchScreen.style.display = 'none'; }, 700);
+
+  setTimeout(() => {
+    brkStage.classList.add('on');
+    // entrance: brackets slide from outside
+    bkL.style.transform = 'translateX(-130px)';
+    bkR.style.transform = 'translateX(130px)';
+    // force reflow then animate in
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        bkL.style.transition = 'transform 0.95s cubic-bezier(0.175,0.885,0.32,1.275), opacity 0.6s ease';
+        bkR.style.transition = 'transform 0.95s cubic-bezier(0.175,0.885,0.32,1.275), opacity 0.6s ease';
+        bkL.style.transform = 'translateX(0)';
+        bkR.style.transform = 'translateX(0)';
+        bkL.classList.add('entered');
+        bkR.classList.add('entered');
+      }, 60);
+    });
+
+    attachScratch();
+  }, 500);
+}
+
+touchScreen.addEventListener('click', onTouch);
+touchScreen.addEventListener('touchstart', onTouch, { passive: false });
+
+/* ══════════════════════════════════════════════════
+   SCRATCH MECHANIC
+   User rubs left↔right across the line.
+   After 4 direction reversals → REVEAL.
+══════════════════════════════════════════════════ */
+function attachScratch() {
+  document.addEventListener('mousedown',  startScratch);
+  document.addEventListener('touchstart', startScratch, { passive: false });
+}
+function detachScratch() {
+  document.removeEventListener('mousedown',  startScratch);
+  document.removeEventListener('touchstart', startScratch);
+}
+
+function startScratch(e) {
+  if (phase !== 'bracket' || revealed) return;
+  scratching = true;
+  lastX = getX(e);
+  lastDir = 0;
+
+  spawnRipple(getX(e), getY(e), 34);
+
+  document.addEventListener('mousemove', moveScratch);
+  document.addEventListener('touchmove',  moveScratch, { passive: false });
+  document.addEventListener('mouseup',   endScratch);
+  document.addEventListener('touchend',  endScratch);
+}
+
+function moveScratch(e) {
+  if (!scratching || phase !== 'bracket') return;
+  if (e.cancelable) e.preventDefault();
+
+  const x = getX(e);
+  const dx = x - lastX;
+  const d = dx > 1.5 ? 1 : dx < -1.5 ? -1 : 0;
+
+  if (d !== 0 && d !== lastDir) {
+    if (lastDir !== 0) {
+      dirChanges++;
+      dirChanges = Math.min(dirChanges, 4);
+
+      // light up dot
+      if (dirChanges - 1 < 4) dots[dirChanges - 1].classList.add('lit');
+
+      // update scratch line progress
+      const prog = dirChanges / 4;
+      scrLine.style.strokeDashoffset = 52 * (1 - prog);
+
+      // eye colour shift: pink → white-hot
+      const brightness = 55 + prog * 25;
+      eyeDot.style.background = `hsl(345,100%,${brightness}%)`;
+      eyeDot.style.boxShadow  = `0 0 ${20+prog*20}px ${8+prog*12}px hsla(345,100%,70%,0.9)`;
+      eyeDot.style.transform  = `scale(${1 + prog * 0.3})`;
+
+      // ripple at eye centre
+      const er = eyeDot.getBoundingClientRect();
+      spawnRipple(er.left + er.width/2, er.top + er.height/2, 22);
+
+      // TRIGGER REVEAL at 4
+      if (dirChanges >= 4 && !revealed) {
+        revealed = true;
+        detachScratch();
+        triggerReveal();
+      }
+    }
+    lastDir = d;
+  }
+  lastX = x;
+}
+
+function endScratch() {
+  scratching = false;
+  document.removeEventListener('mousemove', moveScratch);
+  document.removeEventListener('touchmove',  moveScratch);
+  document.removeEventListener('mouseup',   endScratch);
+  document.removeEventListener('touchend',  endScratch);
+}
+
+/* ══════════════════════════════════════════════════
+   PHASE 3 : REVEAL
+══════════════════════════════════════════════════ */
+function triggerReveal() {
+  phase = 'reveal';
+
+  // eye burst
+  eyeDot.style.transition = 'transform 0.25s ease, opacity 0.25s ease';
+  eyeDot.style.transform = 'scale(4)';
+  eyeDot.style.opacity = '0';
+
+  // brackets fly apart
+  setTimeout(() => {
+    bkL.style.transition = 'transform 0.9s cubic-bezier(0.77,0,0.18,1), opacity 0.7s ease';
+    bkR.style.transition = 'transform 0.9s cubic-bezier(0.77,0,0.18,1), opacity 0.7s ease';
+    bkL.classList.add('fly-left');
+    bkR.classList.add('fly-right');
+  }, 150);
+
+  // white flash + image curtain open
+  setTimeout(() => {
+    flash.classList.add('boom');
+    bg.classList.add('revealed');
+    bgOv.classList.add('on');
+  }, 380);
+
+  // ── PLAY AUDIO ─────────────────────────────────────
+  // YOUR_AUDIO.mp3 starts here, after user interaction
+  sfx.play().catch(() => console.info('Audio blocked by browser.'));
+
+  // fade out bracket stage
+  setTimeout(() => {
+    brkStage.style.transition = 'opacity 0.6s ease';
+    brkStage.style.opacity = '0';
+    setTimeout(() => { brkStage.style.display = 'none'; }, 600);
+  }, 700);
+
+  // hearts begin
+  setTimeout(() => {
+    spawnHeart();
+    const iv = setInterval(spawnHeart, 700);
+    setTimeout(() => clearInterval(iv), 9000);
+  }, 900);
+
+  // show popup
+  setTimeout(showPopup, 1500);
+}
+
+/* ══════════════════════════════════════════════════
+   PHASE 4 : POPUP
+══════════════════════════════════════════════════ */
+function showPopup() {
+  phase = 'popup';
+  popup.classList.add('on');
+}
+
+document.getElementById('pop-btn').addEventListener('click', () => {
+  const card = document.getElementById('pop-card');
+  card.style.transition = 'transform 0.3s, opacity 0.3s';
+  card.style.transform = 'translateY(40px) scale(0.93)';
+  card.style.opacity = '0';
+  setTimeout(() => popup.classList.remove('on'), 320);
+  // extra hearts after dismiss
+  const iv = setInterval(spawnHeart, 650);
+  setTimeout(() => clearInterval(iv), 6000);
+});
+</script>
+</body>
+</html>
